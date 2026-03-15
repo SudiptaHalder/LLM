@@ -10,8 +10,7 @@ import { useMediaQuery } from '@/hooks/use-media-query'
 import { navItems } from '@/lib/constants/nav-items'
 import { NavItem } from './nav-item'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Separator } from '@/components/ui/separator'
-import { Brain } from 'lucide-react'
+import { Brain, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface SidebarProps {
@@ -43,7 +42,6 @@ export function Sidebar({ className }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile overlay */}
       {!isDesktop && isOpen && (
         <div
           className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm"
@@ -53,16 +51,21 @@ export function Sidebar({ className }: SidebarProps) {
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-full w-64 flex-col border-r bg-background transition-transform duration-300 ease-in-out md:static md:translate-x-0',
+          'fixed left-0 top-0 z-50 flex h-full w-64 flex-col border-r bg-gradient-to-b from-background to-muted/30 backdrop-blur-sm transition-transform duration-300 ease-in-out md:static md:translate-x-0',
           !isOpen && '-translate-x-full',
           className
         )}
       >
-        {/* Logo */}
-        <div className="flex h-16 items-center border-b px-6">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            <Brain className="h-6 w-6 text-primary" />
-            <span>AI Learning</span>
+        {/* Logo with gradient */}
+        <div className="flex h-16 items-center border-b border-primary/10 px-6">
+          <Link href="/" className="flex items-center gap-2 font-semibold group">
+            <div className="relative">
+              <Brain className="h-6 w-6 text-primary transition-transform group-hover:scale-110" />
+              <Sparkles className="absolute -right-1 -top-1 h-3 w-3 text-yellow-500 animate-pulse" />
+            </div>
+            <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent font-bold">
+              AI Learning
+            </span>
           </Link>
         </div>
 
@@ -75,11 +78,11 @@ export function Sidebar({ className }: SidebarProps) {
           </nav>
         </ScrollArea>
 
-        {/* Footer */}
-        <div className="border-t p-4">
+        {/* Footer with gradient button */}
+        <div className="border-t border-primary/10 p-4">
           <Button
             variant="ghost"
-            className="w-full justify-start gap-3 text-muted-foreground"
+            className="w-full justify-start gap-3 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all"
             onClick={() => signOut()}
           >
             <span>Log out</span>

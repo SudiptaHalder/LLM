@@ -1,20 +1,26 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { db, testConnection } from '@/lib/db'
 
 export async function GET() {
   try {
-    // Try to query the database
-    const result = await db.$queryRaw`SELECT 1 as connected`
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Database connected successfully',
-      result 
-    })
+    const isConnected = await testConnection()
+    
+    if (isConnected) {
+      return NextResponse.json({ 
+        status: 'success', 
+        message: 'Database connected successfully' 
+      })
+    } else {
+      return NextResponse.json({ 
+        status: 'error', 
+        message: 'Database connection failed' 
+      }, { status: 500 })
+    }
   } catch (error) {
-    console.error('Database connection error:', error)
+    console.error('Test route error:', error)
     return NextResponse.json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error'
+      status: 'error', 
+      message: error instanceof Error ? error.message : 'Unknown error'
     }, { status: 500 })
   }
 }

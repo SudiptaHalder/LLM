@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // url is now configured in prisma.config.ts
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -15,12 +15,11 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   image         String?
-  password      String?   // For credentials provider
+  password      String?
   role          UserRole  @default(STUDENT)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  // Relations
   accounts      Account[]
   sessions      Session[]
   enrollments   Enrollment[]
@@ -79,7 +78,6 @@ model Course {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  // Relations
   modules     Module[]
   enrollments Enrollment[]
   payments    Payment[]
@@ -96,7 +94,6 @@ model Module {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  // Relations
   course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons     Lesson[]
 }
@@ -105,15 +102,14 @@ model Lesson {
   id          String     @id @default(cuid())
   title       String
   description String?    @db.Text
-  content     String?    @db.Text // Rich text content
+  content     String?    @db.Text
   videoUrl    String?
-  duration    Int?       // In minutes
+  duration    Int?
   order       Int
   moduleId    String
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  // Relations
   module      Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress    Progress[]
   quizzes     Quiz[]
@@ -126,7 +122,6 @@ model Enrollment {
   enrolledAt  DateTime @default(now())
   completedAt DateTime?
 
-  // Relations
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
@@ -141,7 +136,6 @@ model Progress {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relations
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
@@ -153,12 +147,11 @@ model Quiz {
   title        String
   description  String?        @db.Text
   lessonId     String
-  timeLimit    Int?           // In minutes
+  timeLimit    Int?
   passingScore Int            @default(70)
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
-  // Relations
   lesson       Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   questions    QuizQuestion[]
   results      QuizResult[]
@@ -169,13 +162,12 @@ model QuizQuestion {
   quizId      String
   question    String       @db.Text
   type        QuestionType @default(MULTIPLE_CHOICE)
-  options     Json?        // For multiple choice: array of options
-  answer      String       @db.Text // Correct answer(s)
+  options     Json?
+  answer      String       @db.Text
   explanation String?      @db.Text
   points      Int          @default(1)
   order       Int
 
-  // Relations
   quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
 }
 
@@ -185,11 +177,10 @@ model QuizResult {
   quizId      String
   score       Int
   passed      Boolean
-  answers     Json     // Store user's answers
+  answers     Json
   startedAt   DateTime
   completedAt DateTime
 
-  // Relations
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
 
@@ -203,7 +194,6 @@ model Certificate {
   issuedAt       DateTime @default(now())
   certificateUrl String?
 
-  // Relations
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   course         Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
@@ -222,7 +212,6 @@ model Payment {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  // Relations
   user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   course        Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }
@@ -236,14 +225,12 @@ model Review {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relations
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
 }
 
-// Enums
 enum UserRole {
   STUDENT
   ADMIN
